@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="一个零依赖、可本地使用的同城见面约饭地点规划 Prompt 生成器。"
+    />
+    <title>碰头吃饭｜见面地点 Prompt 生成器</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__inner">
+        <a class="brand" href="#top" aria-label="返回页面顶部">
+          <span class="brand__mark" aria-hidden="true">碰</span>
+          <span>碰头吃饭</span>
+        </a>
+        <div class="hero__copy" id="top">
+          <p class="eyebrow">MEETUP MEAL PLANNER</p>
+          <h1>把“去哪儿见”这件事，<br />交给一份更靠谱的 Prompt。</h1>
+          <p class="hero__description">
+            选择普通约饭或二人工作日会晤，填写地点与偏好。大模型会主动查询天气和完整路线，再给出推荐。所有内容只在当前浏览器中处理。
+          </p>
+          <a class="button button--primary" href="#planner">开始填写</a>
+        </div>
+        <div class="hero__note" aria-label="使用步骤">
+          <span>01 填写条件</span>
+          <span>02 生成 Prompt</span>
+          <span>03 复制给大模型</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout" id="planner">
+      <section class="panel form-panel" aria-labelledby="form-title">
+        <div class="section-heading">
+          <div>
+            <p class="step-label">STEP 01</p>
+            <h2 id="form-title">填写见面条件</h2>
+          </div>
+          <button class="text-button" type="button" id="load-example">载入上海示例</button>
+        </div>
+
+        <form id="planner-form" novalidate>
+          <fieldset>
+            <legend>使用模式</legend>
+            <div class="mode-switch" role="radiogroup" aria-label="使用模式">
+              <label class="mode-option">
+                <input type="radio" name="plannerMode" value="standard" checked />
+                <span><strong>普通约饭</strong><small>按各自出发地规划</small></span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="plannerMode" value="workday" />
+                <span><strong>二人工作日会晤</strong><small>兼顾下班到场与散场回家</small></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>基本信息</legend>
+            <div class="form-grid form-grid--two">
+              <label>
+                <span>城市</span>
+                <input id="city" name="city" value="上海" placeholder="默认上海" />
+              </label>
+              <label id="meet-time-field">
+                <span>见面时间</span>
+                <input id="meet-time" name="meetTime" placeholder="如：周五 19:00" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset id="standard-participants-section">
+            <div class="fieldset-heading">
+              <legend>参与人</legend>
+              <button class="button button--small button--ghost" type="button" id="add-person">
+                ＋ 添加参与人
+              </button>
+            </div>
+            <p class="field-help">至少填写一位参与人的出发地；空白参与人不会写入 Prompt。</p>
+            <div class="participants" id="participants"></div>
+          </fieldset>
+
+          <fieldset id="workday-participants-section" hidden>
+            <legend>两位参与人</legend>
+            <p class="field-help">填写公司、家和下班时间。模型将同时查询公司到会晤点、会晤点到家的路线。</p>
+            <div class="participants" id="workday-participants"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>吃什么</legend>
+            <div class="form-grid form-grid--two">
+              <label>
+                <span>预算范围</span>
+                <input id="budget" name="budget" value="人均 100-220 元" />
+              </label>
+              <label>
+                <span>饮食忌口</span>
+                <input id="diet" name="diet" placeholder="如：不吃辣；一人偏清淡" />
+              </label>
+              <label class="form-grid__wide">
+                <span>餐厅偏好</span>
+                <input id="food-preference" name="foodPreference" placeholder="如：粤菜、江浙菜、商场内餐厅" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>地点要求</legend>
+            <div class="form-grid form-grid--two">
+              <label>
+                <span>地点偏好</span>
+                <input
+                  id="place-preference"
+                  name="placePreference"
+                  value="交通公平、地铁方便、可聊天"
+                />
+              </label>
+              <label>
+                <span>特殊需求</span>
+                <input id="special-needs" name="specialNeeds" placeholder="如：雨天少淋雨、需要室内通道" />
+              </label>
+              <label>
+                <span>是否允许推荐具体餐厅</span>
+                <select id="allow-restaurants" name="allowRestaurants">
+                  <option value="否">否，只推荐商圈与菜系</option>
+                  <option value="是">是，可以推荐具体餐厅</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button class="button button--primary" type="submit">生成完整 Prompt</button>
+            <button class="button button--quiet" type="button" id="reset-form">重置</button>
+          </div>
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel output-panel" aria-labelledby="output-title">
+        <div class="section-heading">
+          <div>
+            <p class="step-label">STEP 02</p>
+            <h2 id="output-title">复制生成结果</h2>
+          </div>
+          <span class="privacy-badge">仅本地处理</span>
+        </div>
+        <p class="output-intro">生成后复制全文，发送给已启用联网、天气和地图路线工具的大模型。</p>
+        <textarea
+          id="prompt-output"
+          readonly
+          spellcheck="false"
+          aria-label="生成的完整 Prompt"
+          placeholder="填写左侧信息后，完整 Prompt 会出现在这里。"
+        ></textarea>
+        <div class="output-actions">
+          <button class="button button--primary" type="button" id="copy-prompt" disabled>
+            复制 Prompt
+          </button>
+          <button class="button button--ghost" type="button" id="download-prompt" disabled>
+            下载 .md
+          </button>
+        </div>
+        <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <section class="principles" aria-labelledby="principles-title">
+      <div class="principles__inner">
+        <p class="step-label">BUILT-IN RULES</p>
+        <h2 id="principles-title">默认把这些现实问题考虑进去</h2>
+        <div class="principle-grid">
+          <article>
+            <span aria-hidden="true">↔</span>
+            <h3>交通公平</h3>
+            <p>普通模式比较出发路线；工作日模式还比较下班时间、等待差与散场回家。</p>
+          </article>
+          <article>
+            <span aria-hidden="true">☂</span>
+            <h3>雨天友好</h3>
+            <p>先查询见面时段天气，再优先地铁连通的封闭商场或合适场所。</p>
+          </article>
+          <article>
+            <span aria-hidden="true">⌁</span>
+            <h3>诚实估算</h3>
+            <p>要求使用耗时区间，不编造实时排队、营业或路况信息。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>开源、零依赖，表单内容不会由本页面上传。</p>
+      <a href="PROMPT.md">查看纯 Markdown 版本 →</a>
+    </footer>
+
+    <template id="person-template">
+      <article class="person-card">
+        <div class="person-card__header">
+          <span class="person-index">参与人</span>
+          <button class="icon-button remove-person" type="button" aria-label="移除这位参与人">×</button>
+        </div>
+        <div class="form-grid form-grid--person">
+          <label>
+            <span>代号</span>
+            <input class="person-code" placeholder="如：A" maxlength="12" />
+          </label>
+          <label>
+            <span>出发地</span>
+            <input class="person-origin" placeholder="如：徐家汇" />
+          </label>
+          <label>
+            <span>交通方式</span>
+            <select class="person-transport">
+              <option value="公共交通">公共交通</option>
+              <option value="驾车">驾车</option>
+              <option value="打车">打车</option>
+            </select>
+          </label>
+          <label>
+            <span>特殊限制</span>
+            <input class="person-limit" placeholder="如：步行不超过 800 米" />
+          </label>
+        </div>
+      </article>
+    </template>
+
+    <template id="workday-person-template">
+      <article class="person-card workday-person-card">
+        <div class="person-card__header">
+          <span class="person-index">参与人</span>
+        </div>
+        <div class="form-grid form-grid--workday-person">
+          <label>
+            <span>代号</span>
+            <input class="person-code" placeholder="如：A" maxlength="12" />
+          </label>
+          <label>
+            <span>公司</span>
+            <input class="person-company" placeholder="如：陆家嘴" />
+          </label>
+          <label>
+            <span>家</span>
+            <input class="person-home" placeholder="如：徐家汇" />
+          </label>
+          <label>
+            <span>下班时间</span>
+            <input class="person-off-time" type="time" value="18:00" />
+          </label>
+          <label>
+            <span>出行方式</span>
+            <select class="person-transport">
+              <option value="公共交通">公共交通</option>
+              <option value="驾车">驾车</option>
+              <option value="打车">打车</option>
+            </select>
+          </label>
+          <label>
+            <span>特殊限制</span>
+            <input class="person-limit" placeholder="如：回家不超过 45 分钟" />
+          </label>
+        </div>
+      </article>
+    </template>
+
+    <script src="prompt-core.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

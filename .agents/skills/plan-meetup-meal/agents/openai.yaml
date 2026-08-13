@@ -1,0 +1,4 @@
+interface:
+  display_name: "同城约饭地点规划"
+  short_description: "查询天气和地图路线，规划普通约饭或二人工作日会晤地点"
+  default_prompt: "使用 $plan-meetup-meal 查询天气和路线，为我们规划普通约饭或二人下班会晤地点。"
