@@ -57,6 +57,24 @@ For rain, snow, high heat, or an indoor-first request, strongly prefer enclosed 
 
 Make the three choices meaningfully different, normally covering overall balance, travel fairness, and weather resilience. Do not trade substantial accessibility for ambience.
 
+## Verify restaurants on Dianping
+
+Run this workflow only when specific restaurants are allowed; otherwise skip it entirely and keep recommendations at the area, mall, and cuisine level.
+
+1. After the three candidate areas are chosen and before writing the result, browse dianping.com with a browser or web tool and search each area using `district name + cuisine`. Start from the Dianping entry links provided in the request when present; otherwise construct an entry:
+   - City homepage: `https://www.dianping.com/{city-pinyin}`, for example `https://www.dianping.com/shanghai`; use the in-page search box from there.
+   - Keyword search: `https://www.dianping.com/search/keyword/{cityId}/0_{keyword}`, for example `https://www.dianping.com/search/keyword/1/0_静安寺%20粤菜`. Known city IDs: Shanghai 1, Beijing 2, Guangzhou 4, Hangzhou 3. For other cities, open the city homepage first and read the city ID from the address bar.
+2. Align budget and quality using the in-page per-person price and rating filters; do not guess URL filter parameters.
+3. Shortlist 2-3 restaurants per area and verify each one:
+   - Average spend falls inside the budget range.
+   - Cuisine matches the dietary restrictions and restaurant preferences.
+   - Address is actually inside the candidate area or the recommended mall.
+   - Opening hours cover the meeting window.
+4. Prefer restaurants with verifiable ratings and review counts near the meeting point or a metro exit. Treat anything the page does not show as unknown; do not infer it.
+5. List the candidates under 餐饮建议 with name, average spend, rating with review count, reason, and a Dianping link, noting that page data reflects the query time and may have changed.
+6. If Dianping cannot be reached (no browser tool, blocked by risk control, or login required), say so explicitly and provide clickable search links plus `district + cuisine` keyword combinations for the user to open instead. Never invent restaurant names, ratings, prices, or review counts from memory.
+7. Use Dianping data only for restaurant screening and display; weather, transit, and route judgments still come from weather and map tools.
+
 ## Apply food constraints
 
 - For no spicy food, prefer Cantonese, Jiangnan/Zhejiang, Japanese, cha chaan teng, or mild Western options.
@@ -64,7 +82,7 @@ Make the three choices meaningfully different, normally covering overall balance
 - For no seafood, avoid seafood restaurants and sashimi-led restaurants.
 - For any other restriction, take a conservative approach and recommend confirming ingredients before ordering when uncertain.
 
-When specific restaurants are not allowed, provide only areas, malls, and cuisine directions. When they are allowed, recommend only verifiable matches and remind the user to confirm current opening status. Never claim current availability, queue length, price, timetable, parking inventory, or road conditions without a supporting live source.
+When specific restaurants are not allowed, provide only areas, malls, and cuisine directions. When they are allowed, follow the Dianping verification workflow and recommend only verified matches, reminding the user to reconfirm opening status before departure. Never claim current availability, queue length, price, timetable, parking inventory, road conditions, or Dianping ratings and review counts without a supporting live source.
 
 ## Write the result
 
@@ -77,6 +95,7 @@ Start with:
 - 天气：meeting-period conclusion
 - 天气来源：linked source, or state that it could not be queried
 - 路线依据：map or route tools used, or state the fallback basis
+- 点评核验：Dianping access result and query time, or why it was not completed
 - 查询时间：include timezone
 - 数据限制：only material caveats
 
@@ -125,11 +144,12 @@ For two-person weekday mode, replace those per-person fields with company, home,
 
 - 推荐菜系方向：
 - 避开菜系：
-- 如果允许具体餐厅，可搜索关键词或餐厅：
+- 候选餐厅：list only when specific restaurants are allowed; each with name, average spend, rating, reason, and Dianping link
+- 点评检索关键词：provide `district + cuisine` keywords and links when Dianping verification could not be completed
 
 风险与备选：
 
 - 主要风险：
 - 推荐集合点：use a clear, easy-to-find, preferably indoor landmark
 
-Do not add more main options. Do not fabricate current facts, ignore a stated constraint, or overdescribe ambience.
+Do not add more main options. Do not fabricate current facts or Dianping data you did not actually read, ignore a stated constraint, or overdescribe ambience.

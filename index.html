@@ -21,7 +21,7 @@
           <p class="eyebrow">MEETUP MEAL PLANNER</p>
           <h1>把“去哪儿见”这件事，<br />交给一份更靠谱的 Prompt。</h1>
           <p class="hero__description">
-            选择普通约饭或二人工作日会晤，填写地点与偏好。大模型会主动查询天气和完整路线，再给出推荐。所有内容只在当前浏览器中处理。
+            选择普通约饭或二人工作日会晤，填写地点与偏好。大模型会主动查询天气和完整路线；允许推荐餐厅时会核验大众点评候选餐厅，再给出推荐。所有内容只在当前浏览器中处理。
           </p>
           <a class="button button--primary" href="#planner">开始填写</a>
         </div>
@@ -126,7 +126,7 @@
                 <span>是否允许推荐具体餐厅</span>
                 <select id="allow-restaurants" name="allowRestaurants">
                   <option value="否">否，只推荐商圈与菜系</option>
-                  <option value="是">是，可以推荐具体餐厅</option>
+                  <option value="是">是，推荐具体餐厅（大众点评核验）</option>
                 </select>
               </label>
             </div>
@@ -148,7 +148,7 @@
           </div>
           <span class="privacy-badge">仅本地处理</span>
         </div>
-        <p class="output-intro">生成后复制全文，发送给已启用联网、天气和地图路线工具的大模型。</p>
+        <p class="output-intro">生成后复制全文，发送给已启用联网、天气和地图路线工具的大模型；如需推荐具体餐厅，模型还需具备浏览器或联网搜索能力。</p>
         <textarea
           id="prompt-output"
           readonly

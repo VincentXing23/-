@@ -185,6 +185,72 @@
       .join("\n\n");
   }
 
+  // 仅收录已核实的入口：cityId 只保留多来源确认的少数城市，其余城市仅提供稳定的拼音首页链接。
+  const DIANPING_CITIES = {
+    上海: { path: "shanghai", id: 1 },
+    北京: { path: "beijing", id: 2 },
+    广州: { path: "guangzhou", id: 4 },
+    杭州: { path: "hangzhou", id: 3 },
+    深圳: { path: "shenzhen" },
+    南京: { path: "nanjing" },
+    成都: { path: "chengdu" },
+    重庆: { path: "chongqing" },
+    天津: { path: "tianjin" },
+    武汉: { path: "wuhan" },
+    西安: { path: "xian" },
+    苏州: { path: "suzhou" },
+    长沙: { path: "changsha" },
+  };
+
+  function normalizeCity(city) {
+    return city.trim().replace(/市$/, "");
+  }
+
+  function parseCuisineKeywords(foodPreference) {
+    return foodPreference
+      .split(/[、，,;；/\/\s]+/)
+      .map((keyword) => keyword.trim())
+      .filter(
+        (keyword) =>
+          keyword &&
+          keyword !== "无" &&
+          keyword.length <= 6 &&
+          !/商场|室内|环境|氛围|安静|包间|便宜/.test(keyword),
+      )
+      .slice(0, 3);
+  }
+
+  function buildDianpingSection(data) {
+    if (data.allowRestaurants !== "是") return "";
+
+    const city = normalizeCity(data.city);
+    const entry = DIANPING_CITIES[city];
+    const lines = [];
+
+    if (entry) {
+      lines.push(
+        `- 城市首页：https://www.dianping.com/${entry.path}${entry.id ? `（关键词检索城市 ID：${entry.id}）` : ""}`,
+      );
+      if (entry.id) {
+        parseCuisineKeywords(data.foodPreference).forEach((keyword) => {
+          lines.push(`- ${keyword}：https://www.dianping.com/search/keyword/${entry.id}/0_${keyword}`);
+        });
+      }
+    } else {
+      lines.push(
+        `- 未内置「${city}」的点评入口：请先打开 https://www.dianping.com 切换到该城市，再从地址栏读取城市 ID 用于关键词检索。`,
+      );
+    }
+
+    return `
+
+大众点评检索起点（“是否允许推荐具体餐厅”为“是”时，供餐厅核验工作流使用）：
+
+${lines.join("\n")}
+
+提示：以上为品类级入口；候选商圈确定后，可将关键词替换为「商圈名 + 品类」再次检索，如“静安寺 粤菜”。`;
+  }
+
   function buildPrompt(data) {
     const isWorkday = data.mode === "workday";
     return `# 同城见面约饭地点规划
@@ -215,7 +281,7 @@ ${isWorkday ? formatWorkdayPeople(data.people) : formatPeople(data.people)}
 
 特殊需求：${data.specialNeeds}
 
-是否允许推荐具体餐厅：${data.allowRestaurants}`;
+是否允许推荐具体餐厅：${data.allowRestaurants}${buildDianpingSection(data)}`;
   }
 
   function setFormData(data) {
